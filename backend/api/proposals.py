@@ -440,9 +440,10 @@ def _build_proposal_pdf(
     # PDF export options (desktop parity): milestones-only + gantt toggle.
     milestones_only = bool(opts.get("milestones_only_pdf", False))
     include_gantt_opt = bool(opts.get("include_gantt", True))
-    # "standard" = PMO 360's own Gantt; "p6" = the same rows in the Castillo
-    # P6 layout (proposal/p6_gantt.py). Anything else reads as standard.
-    gantt_style = str(opts.get("gantt_style") or "standard").strip().lower()
+    # "p6" (the default, for every proposal that has not chosen otherwise) =
+    # the Castillo P6 layout (proposal/p6_gantt.py); "standard" = PMO 360's own
+    # Gantt, only when picked explicitly. Same rows either way.
+    gantt_style = "standard" if str(opts.get("gantt_style") or "").strip().lower() == "standard" else "p6"
 
     # Decide which table(s) to render + whether the Gantt page is appended:
     #   mode= (legacy, used per-mode by the ZIP export): one explicit table + Gantt.

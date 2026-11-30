@@ -3170,7 +3170,7 @@ export default function Proposals() {
                   Gantt style
                   <select
                     className="input h-8 w-auto py-0 text-sm"
-                    value={infoDraft.gantt_style === "p6" ? "p6" : "standard"}
+                    value={infoDraft.gantt_style === "standard" ? "standard" : "p6"}
                     disabled={!infoDraft.include_gantt || saving}
                     onChange={(e) => {
                       // Applies at once: save the choice, then redraw the
@@ -3184,8 +3184,8 @@ export default function Proposals() {
                       })();
                     }}
                   >
-                    <option value="standard">Standard</option>
                     <option value="p6">P6 look</option>
+                    <option value="standard">Standard</option>
                   </select>
                 </label>
                 <label className="flex items-center gap-2 text-sm text-brand-black">
