@@ -2161,6 +2161,10 @@ export default function Proposals() {
   async function openPdf(kind: "sov" | "schedule" | "both") {
     if (!proposalId || !activeVersionId) return;
     if (blockedByPriceOnly()) return;
+    // The PDF is built from the STORED version, so flush pending edits first —
+    // the same contract as saveExcel. Without it a changed export option (Gantt
+    // style, milestones only…) silently didn't show until Save / Recompute.
+    if (dirty && !(await save())) return;
     setShowPdfChooser(false);
     setPdfKind(kind);
     setShowPdf(true);
@@ -3167,8 +3171,18 @@ export default function Proposals() {
                   <select
                     className="input h-8 w-auto py-0 text-sm"
                     value={infoDraft.gantt_style === "p6" ? "p6" : "standard"}
-                    disabled={!infoDraft.include_gantt}
-                    onChange={(e) => updateInfo({ gantt_style: e.target.value })}
+                    disabled={!infoDraft.include_gantt || saving}
+                    onChange={(e) => {
+                      // Applies at once: save the choice, then redraw the
+                      // preview if it is open, so no Save / Recompute is needed.
+                      const style = e.target.value;
+                      updateInfo({ gantt_style: style });
+                      void (async () => {
+                        if (await save({ infoPatch: { gantt_style: style } }) && showPdf) {
+                          await openPdf(pdfKind);
+                        }
+                      })();
+                    }}
                   >
                     <option value="standard">Standard</option>
                     <option value="p6">P6 look</option>
