@@ -3159,6 +3159,21 @@ export default function Proposals() {
                   />
                   Include Gantt
                 </label>
+                <label
+                  className="flex items-center gap-2 text-sm text-brand-black"
+                  title="Same schedule either way: Standard is PMO 360's Gantt, P6 draws it in the Castillo Primavera P6 layout."
+                >
+                  Gantt style
+                  <select
+                    className="input h-8 w-auto py-0 text-sm"
+                    value={infoDraft.gantt_style === "p6" ? "p6" : "standard"}
+                    disabled={!infoDraft.include_gantt}
+                    onChange={(e) => updateInfo({ gantt_style: e.target.value })}
+                  >
+                    <option value="standard">Standard</option>
+                    <option value="p6">P6 look</option>
+                  </select>
+                </label>
                 <label className="flex items-center gap-2 text-sm text-brand-black">
                   <input
                     type="checkbox"

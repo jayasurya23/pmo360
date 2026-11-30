@@ -275,6 +275,8 @@ def build_info_json(info: dict, project_info: ProjectInfo) -> dict:
         "schedule_table_modes": info.get("schedule_table_modes")
         or ["price_only", "dates_only", "both"],
         "include_gantt": bool(info.get("include_gantt", True)),
+        # "standard" (PMO 360's Gantt) or "p6" (Castillo P6 layout, same rows)
+        "gantt_style": "p6" if str(info.get("gantt_style") or "").lower() == "p6" else "standard",
         "milestones_only_pdf": bool(info.get("milestones_only_pdf", False)),
         "price_source": info.get("price_source", "proposal"),
         # Client-Review days is a derived action value; persist last-used (OQ#1)

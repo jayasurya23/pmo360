@@ -440,6 +440,9 @@ def _build_proposal_pdf(
     # PDF export options (desktop parity): milestones-only + gantt toggle.
     milestones_only = bool(opts.get("milestones_only_pdf", False))
     include_gantt_opt = bool(opts.get("include_gantt", True))
+    # "standard" = PMO 360's own Gantt; "p6" = the same rows in the Castillo
+    # P6 layout (proposal/p6_gantt.py). Anything else reads as standard.
+    gantt_style = str(opts.get("gantt_style") or "standard").strip().lower()
 
     # Decide which table(s) to render + whether the Gantt page is appended:
     #   mode= (legacy, used per-mode by the ZIP export): one explicit table + Gantt.
@@ -485,18 +488,20 @@ def _build_proposal_pdf(
                     project_state=info.project_state, project_size_mw=info.project_size_mw,
                     logo_path=logo,
                 )
-                # Same rows, P6 look (proposal/p6_gantt.py). The previous
-                # renderer stays as the fallback so a download never fails
-                # because of the new drawing.
-                try:
-                    span_years = [r["start"].year for r in rows] + [r["finish"].year for r in rows]
-                    p6_holidays = [d.item() for d in holiday_np_array(
-                        min(span_years), max(span_years),
-                        cfg.disabled_holidays, cfg.custom_holidays,
-                    )]
-                    parts.append(render_p6_gantt_bytes(rows, holidays=p6_holidays, **gantt_args))
-                except Exception:
-                    logger.exception("P6 Gantt render failed; using the previous Gantt")
+                if gantt_style == "p6":
+                    # Same rows, P6 look. The standard renderer stays as the
+                    # fallback so a download never fails because of the drawing.
+                    try:
+                        span_years = [r["start"].year for r in rows] + [r["finish"].year for r in rows]
+                        p6_holidays = [d.item() for d in holiday_np_array(
+                            min(span_years), max(span_years),
+                            cfg.disabled_holidays, cfg.custom_holidays,
+                        )]
+                        parts.append(render_p6_gantt_bytes(rows, holidays=p6_holidays, **gantt_args))
+                    except Exception:
+                        logger.exception("P6 Gantt render failed; using the standard Gantt")
+                        parts.append(render_gantt_bytes(rows, **gantt_args))
+                else:
                     parts.append(render_gantt_bytes(rows, **gantt_args))
         return _merge_pdf_list(parts)
     finally:
@@ -884,7 +889,7 @@ def new_version(
 # the freshly parsed durations).
 _UPLOAD_CARRY_FORWARD_INFO_KEYS = (
     "schedule_table_mode", "schedule_table_modes", "include_gantt",
-    "milestones_only_pdf", "logo_path", "client_logo_path",
+    "gantt_style", "milestones_only_pdf", "logo_path", "client_logo_path",
 )
 
 
