@@ -3165,13 +3165,13 @@ export default function Proposals() {
                 </label>
                 <label
                   className="flex items-center gap-2 text-sm text-brand-black"
-                  title="Same schedule either way: Standard is PMO 360's Gantt, P6 draws it in the Castillo Primavera P6 layout."
+                  title="Same schedule either way. P6 look draws the tables and the Gantt as Castillo's 11x17 Primavera P6 pages; Standard is PMO 360's original table and Gantt."
                 >
-                  Gantt style
+                  Schedule style
                   <select
                     className="input h-8 w-auto py-0 text-sm"
                     value={infoDraft.gantt_style === "standard" ? "standard" : "p6"}
-                    disabled={!infoDraft.include_gantt || saving}
+                    disabled={saving}
                     onChange={(e) => {
                       // Applies at once: save the choice, then redraw the
                       // preview if it is open, so no Save / Recompute is needed.
