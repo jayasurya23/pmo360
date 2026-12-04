@@ -63,6 +63,7 @@ from proposal.scheduling import (
 )
 from proposal.gantt import build_gantt_rows, render_gantt_bytes, brand_logo_path
 from proposal.p6_gantt import render_p6_gantt_bytes
+from proposal.table_pages import render_table_pages_bytes
 from proposal.pdf import render_schedule_table_bytes
 from proposal.template_xlsx import write_template_xlsx, read_template_xlsx
 
@@ -440,9 +441,10 @@ def _build_proposal_pdf(
     # PDF export options (desktop parity): milestones-only + gantt toggle.
     milestones_only = bool(opts.get("milestones_only_pdf", False))
     include_gantt_opt = bool(opts.get("include_gantt", True))
-    # "p6" (the default, for every proposal that has not chosen otherwise) =
-    # the Castillo P6 layout (proposal/p6_gantt.py); "standard" = PMO 360's own
-    # Gantt, only when picked explicitly. Same rows either way.
+    # The schedule's look, tables and Gantt together. "p6" (the default, for
+    # every proposal that has not chosen otherwise) = the Castillo P6 layout
+    # (proposal/table_pages.py + proposal/p6_gantt.py); "standard" = PMO 360's
+    # own table and Gantt, only when picked explicitly. Same rows either way.
     gantt_style = "standard" if str(opts.get("gantt_style") or "").strip().lower() == "standard" else "p6"
 
     # Decide which table(s) to render + whether the Gantt page is appended:
@@ -464,15 +466,21 @@ def _build_proposal_pdf(
     logo = info.logo_path or brand_logo_path()
     info.logo_path = logo
 
+    def _table(m: str) -> bytes:
+        args = dict(disabled_holidays=cfg.disabled_holidays, mode=m,
+                    milestones_only=milestones_only,
+                    project_utilization=cfg.utilization_percent)
+        if gantt_style == "p6":
+            # Same rows as the standard table (proposal/table_pages.py), drawn as
+            # the 11x17 pages that match the P6 Gantt; standard on any failure.
+            try:
+                return render_table_pages_bytes(items, info, **args)
+            except Exception:
+                logger.exception("P6 table pages failed; using the standard table")
+        return render_schedule_table_bytes(items, info, **args)
+
     try:
-        parts: "list[bytes]" = [
-            render_schedule_table_bytes(
-                items, info, disabled_holidays=cfg.disabled_holidays,
-                mode=m, milestones_only=milestones_only,
-                project_utilization=cfg.utilization_percent,
-            )
-            for m in table_modes
-        ]
+        parts: "list[bytes]" = [_table(m) for m in table_modes]
 
         if want_gantt:
             rows = build_gantt_rows(
