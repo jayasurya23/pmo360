@@ -23,9 +23,22 @@ def get_engine():
     global _engine
     if _engine is None:
         url = database_url()
-        # SQLite needs check_same_thread=False for Streamlit
-        connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-        _engine = create_engine(url, connect_args=connect_args, echo=False)
+        if url.startswith("sqlite"):
+            # SQLite needs check_same_thread=False for Streamlit
+            _engine = create_engine(url, connect_args={"check_same_thread": False}, echo=False)
+        else:
+            # Bounded pool: the default 5+10 per worker process can take 60
+            # connections across 2 workers x 2 replicas, and the Postgres
+            # server is shared with other Castillo apps (per-role connection
+            # limit). pre_ping survives the idle reaps a Burstable server does.
+            _engine = create_engine(
+                url,
+                echo=False,
+                pool_size=3,
+                max_overflow=2,
+                pool_pre_ping=True,
+                pool_recycle=1800,
+            )
     return _engine
 
 
