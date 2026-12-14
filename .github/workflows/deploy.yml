@@ -15,7 +15,7 @@ name: Deploy to Azure Container Apps
 #     AZURE_SUBSCRIPTION_ID
 #   Variables:
 #     AZURE_RESOURCE_GROUP    # e.g. rg-pmo360
-#     ACR_NAME                # e.g. castillopmo360acr  (without .azurecr.io)
+#     ACR_NAME                # castillosharedacr  (without .azurecr.io)
 #     CONTAINER_APP_NAME      # e.g. pmo360
 #
 # The SPA's public build config (tenant/client id) lives in
