@@ -92,7 +92,7 @@ jobs:
             --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
             --image "${{ vars.ACR_NAME }}.azurecr.io/${IMAGE_REPO}:${SHA}" \
             --cpu 1.0 --memory 2.0Gi \
-            --min-replicas 1 --max-replicas 1
+            --min-replicas 0 --max-replicas 1
 
       - name: Show rollout
         run: |
